@@ -21,7 +21,7 @@ checkpoint_interval: 100000
 keep_checkpoints: 10
 select_eval_interval: 500000
 select_eval_seeds: 200
-vec_env: dummy        # subproc after the benchmark recommendation
+vec_env: subproc      # subproc after the benchmark recommendation
 budget_hours: 12.0
 eval_budget_fraction: 0.2
 ev_warning_fraction: 0.2
