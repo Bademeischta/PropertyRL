@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" role="img" aria-labelledby="title desc">
+<title id="title">Selected checkpoints against the ROI baseline</title><desc id="desc">Two players   /   SELECT split   /   400 games per checkpoint   /   training seed 1. 16 × 32   ·   1M steps 62.3%, 4 × 128   ·   500k steps 56.9%. Lines show reported Wilson intervals. Training budgets differ. Both runs used 512 transitions per update.</desc>
+<rect width="900" height="300" fill="#101e30" rx="14"/>
+<g font-family="Arial, sans-serif" fill="#f3f8ff">
+<text x="30" y="42" font-size="25" font-weight="bold">Selected checkpoints against the ROI baseline</text>
+<text x="30" y="73" font-size="18" fill="#bfd0e1">Two players   /   SELECT split   /   400 games per checkpoint   /   training seed 1</text>
+<path d="M258 100v114" stroke="#435266"/><text x="258" y="236" text-anchor="middle" font-size="16">0%</text>
+<path d="M358 100v114" stroke="#435266"/><text x="358" y="236" text-anchor="middle" font-size="16">25%</text>
+<path d="M458 100v114" stroke="#435266"/><text x="458" y="236" text-anchor="middle" font-size="16">50%</text>
+<path d="M558 100v114" stroke="#435266"/><text x="558" y="236" text-anchor="middle" font-size="16">75%</text>
+<path d="M658 100v114" stroke="#435266"/><text x="658" y="236" text-anchor="middle" font-size="16">100%</text>
+<g transform="translate(0 130)" font-size="18"><text x="30" y="6">16 × 32   ·   1M steps</text><path d="M487.6 0H525.6 M487.6 -8v16 M525.6 -8v16" stroke="#67e8d0" stroke-width="3"/><circle cx="507.2" r="8" fill="#67e8d0"/><text x="693" y="6">62.3%  [57.4, 66.9]</text></g>
+<g transform="translate(0 188)" font-size="18"><text x="30" y="6">4 × 128   ·   500k steps</text><path d="M466 0H504.4 M466 -8v16 M504.4 -8v16" stroke="#67e8d0" stroke-width="3"/><circle cx="485.6" r="8" fill="#67e8d0"/><text x="693" y="6">56.9%  [52, 61.6]</text></g>
+<text x="30" y="276" font-size="16" fill="#bfd0e1">Lines show reported Wilson intervals. Training budgets differ. Both runs used 512 transitions per update.</text></g></svg>

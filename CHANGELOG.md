@@ -6,6 +6,9 @@ SemVer.
 ## Unreleased
 
 ### Hinzugefügt
+- Englische README, deutsche Fassung in `README.de.md`, Beitragsleitfaden und Release-Entwurf.
+- `python examples/replay.py all` prüft sechs archivierte Spiele ohne externe Pakete.
+- `docs/RESULTS.md` erläutert die G4-Messwerte und ihre Grenzen anhand zweier Diagramme.
 - `propertyrl doctor [--clean-temp]`: Zustand nach Abbruch, Absturz oder Stromausfall prüfen und den
   nächsten Runbook-Schritt nennen (A-142).
 - `propertyrl train --new` erzwingt einen neuen Lauf. Ohne die Option übernimmt `train` fertige Läufe

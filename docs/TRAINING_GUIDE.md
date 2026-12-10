@@ -57,7 +57,7 @@ Gesamt etwa 140 h reine Rechenzeit, also rund 6 Tage ohne Pause, Schritte strikt
 Linux/macOS/WSL2:
 
 ```bash
-git clone https://github.com/Bademeischta/monopoly propertyrl && cd propertyrl
+git clone https://github.com/Bademeischta/PropertyRL propertyrl && cd propertyrl
 git checkout claude/propertyrl-implementation
 python3.12 -m venv .venv && source .venv/bin/activate && python --version   # 3.11.x oder 3.12.x
 python -m pip install --upgrade pip
@@ -345,7 +345,7 @@ ausführen, wenn gerade kein anderer `propertyrl`-Befehl läuft.
 
 ```powershell
 cd $HOME
-git clone https://github.com/Bademeischta/monopoly propertyrl
+git clone https://github.com/Bademeischta/PropertyRL propertyrl
 cd propertyrl
 git checkout claude/propertyrl-implementation
 py -3.12 -m venv .venv

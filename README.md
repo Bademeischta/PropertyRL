@@ -1,83 +1,93 @@
 # PropertyRL
 
-PropertyRL ist ein Forschungsrepository für Reinforcement Learning in einem regeltreu nachgebildeten
-Grundstückshandelsspiel (Regelstand US Classic 2008, neutrale Namen). Es untersucht, **welche Reward- und
-Aktionsraum-Formulierung unter identischem Simulator und identischer Evaluation die stärksten und
-stabilsten Agenten liefert** (Hauptstudie Reward: A0 terminal, A1 PBRS, A2 Niveau-Reward, A3 Kingmaking-Malus;
-Nebenstudie Aktionsabstraktion: Kauf delegiert, ohne Handel, gemeinsame Delegation, ohne SMDP).
+Train and compare reinforcement learning agents in a property trading game with auctions, negotiation and bankruptcy. Run experiments on a CPU, inspect individual decisions and replay a game to check its final state.
 
-Enthalten sind:
+**Python 3.11–3.13** · [MIT](LICENSE) · [Results](docs/RESULTS.md) · [Contributing](CONTRIBUTING.md) · [Deutsch](README.de.md)
 
-- eine deterministische, vollständig getestete Spiel-Engine (nur Standardbibliothek) mit vier Rulesets,
-  Knappheitsauktion, Event-Log, Ledger, Invarianten, Replay und Clone,
-- Benchmark-Policies (`random_legal`, `greedy_v1`, `roi_markov_v1`, `strong_a_v1`, `strong_b_v1`) und eine
-  Delegation für Handel, Auktionen und Schulden,
-- Gymnasium-, Mehrsitz- und PettingZoo-Environments mit Masken und SMDP-Semantik,
-- SMDP-MaskablePPO mit Curriculum, Self-Play (Champion-Gate, PFSP) und 4-Spieler-Shared-Policy-MARL,
-- eine statistisch saubere Evaluation (Duplicate, disjunkte Seed-Pools, TEST-Ledger, Wilson,
-  Seed-Cluster-Bootstrap, Holm, Elo, OpenSkill, Kingmaking-Analyse),
-- Infrastruktur und CLI (`propertyrl …`) bis zur Gate-Auswertung G0–G8.
+## Replay a game without installing dependencies
 
-<!-- legal-start -->
-> **Rechtlicher Hinweis:** Unabhängiges Forschungsprojekt, nicht mit Hasbro verbunden, nicht von Hasbro
-> autorisiert; Spielmechaniken nachgebildet, keine geschützten Texte oder Gestaltungen. Keine
-> Rechtsberatung; vor einem öffentlichen Release ist eine fachkundige Prüfung nötig. Details und Quellen:
-> `docs/LEGAL.md`.
-<!-- legal-end -->
+Download and extract the source, or clone it with Git.
 
-## Installation
+```sh
+git clone https://github.com/Bademeischta/PropertyRL.git
+cd PropertyRL
+```
 
-Voraussetzung: Python 3.11, 3.12 oder 3.13 (prüfen mit `python3.12 --version`). PyTorch wird als CPU-Version
-installiert (MLP-Policies laufen auf der CPU; eine GPU ist nicht nötig). Linux, macOS und natives
-Windows (PowerShell, ohne WSL) werden unterstützt; Linux und Windows laufen in der CI.
+From the repository root, run
 
-### Linux und macOS
+```sh
+python examples/replay.py
+```
 
-```bash
-git clone https://github.com/Bademeischta/monopoly propertyrl && cd propertyrl
-python3.12 -m venv .venv            # Ubuntu: sudo apt install python3.12-venv; macOS: brew install python@3.12
+The [demo](examples/replay.py) feeds 769 recorded decisions through the engine and checks the resulting state against the archived hash. Expected output
+
+```text
+official_2p | 769 decisions | final state verified
+8fa9fa7f08cd6a50417873ad3ffafe61433ea0796fc640cfd3c2e9b2936f40d9
+```
+
+Run `python examples/replay.py all` to verify all six games, including a scarcity auction and an eight-player game. Use `python3` on Unix or `py -3.12` on Windows if needed.
+
+## What can you study?
+
+How much does an agent learn from its reward function? Does it still perform well when it must negotiate trades? PropertyRL lets you vary those choices while keeping the rules, opponents and evaluation protocol fixed.
+
+| Component | What you can do |
+|---|---|
+| Simulator | Choose among four rulesets, clone states and replay decisions using only the standard library. |
+| Baselines | Compare five built-in policies, from random legal moves to rules that estimate returns. Delegate trading, auctions or debt decisions. |
+| Environments | Use Gymnasium or PettingZoo with legal action masks and variable time between decisions. |
+| Training | Compare four reward designs, train masked PPO, run curriculum training and self-play, or share a policy across four seats. |
+| Evaluation | Rotate seats, separate selection and test seeds, and report uncertainty with Wilson intervals and seed-level bootstrap estimates. |
+
+## A result from development
+
+Increasing the number of parallel environments used to change how often PPO updated its policy. The trainer now collects 512 transitions per update across workers. The two selected checkpoints below used different training budgets.
+
+![Selection scores of 62.3% after one million steps and 56.9% after half a million steps](docs/selection.svg)
+
+These scores come from one training seed on the selection split. See the [experiment notes and limitations](docs/RESULTS.md) for the comparison at equal training budgets. The [historical build report](docs/BUILD_REPORT.md) records 425 passing tests and 98.4% engine line coverage.
+
+## Install the training tools
+
+Use an editable install from the repository root so the CLI can access the versioned configurations. The CI workflow covers Linux and Windows. Some CLI output and the detailed research notes are in German.
+
+### Linux and macOS
+
+```sh
+python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-pip install torch --index-url https://download.pytorch.org/whl/cpu   # macOS: pip install torch genügt
-pip install -e ".[dev]"             # Anführungszeichen nötig (zsh)
+# On macOS use python -m pip install torch instead of the next line.
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -e ".[dev]"
 ```
 
-### Windows (PowerShell)
+### Windows PowerShell
 
 ```powershell
-Set-ExecutionPolicy -Scope CurrentUser RemoteSigned      # einmalig, erlaubt Activate.ps1
-git clone https://github.com/Bademeischta/monopoly propertyrl; cd propertyrl
 py -3.12 -m venv .venv
-.venv\Scripts\Activate.ps1
+$env:PATH = "$PWD\.venv\Scripts;$env:PATH"
+$env:PYTHONUTF8 = "1"
 python -m pip install --upgrade pip
-pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install -e ".[dev]"
-$env:PYTHONUTF8 = "1"                                    # UTF-8-Ausgabe (auch dauerhaft setzbar)
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -e ".[dev]"
 ```
 
-Umgebungsvariablen werden in PowerShell mit `$env:NAME = "wert"` gesetzt (statt `NAME=wert befehl`) und mit
-`Remove-Item Env:NAME` wieder entfernt.
+For the pinned Linux x86-64 Python 3.12 environment, start in a fresh virtual environment, install `requirements-lock.txt` with pip and run `python -m pip install -e . --no-deps`. That lock includes CUDA runtime packages. Optional extras include `wandb` and, on Unix, `mutmut`.
 
-Exakt reproduzierbare Umgebung: `pip install -r requirements-lock.txt` (unter Linux x86_64 mit Python 3.12
-aufgelöst; torch aus PyPI, dessen CUDA-Laufzeitpakete nur unter Linux installiert werden) und danach
-`pip install -e . --no-deps`. Optionale Extras: `.[wandb]` (standardmäßig aus), `.[mutmut]`
-(nur Linux/macOS).
+### Play and inspect a new game
 
-## Schnellstart
-
-```bash
-propertyrl play --seed 1                          # Textspiel strong_a_v1 gegen strong_b_v1, Log in artifacts/logs/
-propertyrl replay --log artifacts/logs/play_OFFICIAL_US_CLASSIC_2008_2p_seed1.jsonl   # Hash-Prüfung
-PROPERTYRL_HOME=$HOME/prl_smoke propertyrl pipeline --smoke-all   # Kleinformat, getrennt von echten Ergebnissen
-propertyrl gates                                  # Gate-Status G0–G8
-propertyrl doctor                                 # Zustand nach Abbruch/Stromausfall, nächster Schritt
-pytest -n auto -m "not slow"                      # Testsuite ohne die 30-min-Smoke-Pipeline
+```sh
+propertyrl play --seed 1
+propertyrl replay --log artifacts/logs/play_OFFICIAL_US_CLASSIC_2008_2p_seed1.jsonl
+propertyrl gates
+propertyrl doctor
 ```
 
-Die vollständige, geprüfte Schritt-für-Schritt-Anleitung bis zum Abschlussbericht steht in
-`docs/TRAINING_GUIDE.md` (mit einem Anhang aller Befehle für Windows-PowerShell).
+For a small end-to-end trial, set `PROPERTYRL_HOME` to a separate directory and run `propertyrl pipeline --smoke-all`. Use `export PROPERTYRL_HOME="$HOME/prl_smoke"` in Bash or `$env:PROPERTYRL_HOME="$HOME/prl_smoke"` in PowerShell. Start a fresh shell and reactivate the environment before running real experiments.
 
-Als Bibliothek:
+### Use the engine from Python
 
 ```python
 from propertyrl.agents import make_policy, respond
@@ -91,59 +101,38 @@ rngs = [AgentRng(1, 0), AgentRng(1, 1)]
 while not engine.is_over() and engine.state.round_index < 300:
     d = engine.pending()
     engine.apply(respond(seats[d.seat], engine, rngs[d.seat]))
-print("Sieger:", engine.result().winner)
+print("Winner:", engine.result().winner)
 ```
 
-## Experimente in Gate-Reihenfolge
+## Run a study
 
-| Gate | Befehl(e) | Ergebnis |
+Start with the [training guide](docs/TRAINING_GUIDE.md) and [benchmark protocol](docs/BENCHMARK_PROTOCOL.md). Estimate runtime with `propertyrl plan --experiments all`. The table summarizes the sequence. Check prerequisites and replace placeholders before running commands. In PowerShell, set environment variables separately.
+
+| Stage | Commands | Purpose |
 |---|---|---|
-| G0 | `propertyrl gates --confirm-v-points` (nach Prüfung von V1–V6 in `docs/RULESPEC.md`) | Artefaktsatz und V-Punkte |
-| G1 | `pytest -n auto --cov=propertyrl --cov-branch`, `propertyrl fuzz --total-decisions 10000000 --rare-events`, `propertyrl markov-check --moves 10000000 --tolerance-pp 0.05` | Engine verifiziert |
-| G2 | `PROPERTYRL_MASK_STEPS=1000000 pytest tests/env/test_masks_leak.py --junitxml=artifacts/test-reports/junit_env.xml`, `propertyrl benchmark` | Environments, Durchsatz |
-| G3 | `propertyrl round-robin`, `propertyrl calibrate-horizon`, `propertyrl power --freeze 2p=1200,4p=250` | stärkste Baseline, Horizont, TEST-Größe |
-| G4 | `propertyrl sweep-gamma`, `propertyrl train --experiment mcr_official_2p --seed 1`, `propertyrl evaluate --agent experiment:mcr_official_2p:1 --split select --experiment mcr_official_2p` | γ eingefroren, erster Agent |
-| G5 | `propertyrl pipeline --experiment mcr_official_2p` | MCR (Z3) auf TEST |
-| P1 | `propertyrl pipeline --experiment <ablation>` für alle Ablationen | Reward- und Aktionsraum-Studie |
-| G6 | `propertyrl pipeline --experiment selfplay_official_2p` | Self-Play (Z4) |
-| G7 | `propertyrl pipeline --experiment fourp_official` (Fallback `fourp_single_seat_fallback`) | 4P (Z5, Stretch) |
-| G8 | `propertyrl repro --run runs/<mcr_s1_run>`, danach `propertyrl report --experiment mcr_official_2p` | Abschlussbericht, Repro-Paket |
+| G0 | `propertyrl gates --confirm-v-points` (after checking V1–V6 in `docs/RULESPEC.md`) | Verify the rules and inputs |
+| G1 | `pytest -n auto --cov=propertyrl --cov-branch`, `propertyrl fuzz --total-decisions 10000000 --rare-events`, `propertyrl markov-check --moves 10000000 --tolerance-pp 0.05` | Check engine invariants and transition frequencies |
+| G2 | `PROPERTYRL_MASK_STEPS=1000000 pytest tests/env/test_masks_leak.py --junitxml=artifacts/test-reports/junit_env.xml`, `propertyrl benchmark` | Test action masks and measure throughput |
+| G3 | `propertyrl round-robin`, `propertyrl calibrate-horizon`, `propertyrl power --freeze 2p=1200,4p=250` | Freeze the baseline, horizon and test size |
+| G4 | `propertyrl sweep-gamma`, `propertyrl train --experiment mcr_official_2p --seed 1`, `propertyrl evaluate --agent experiment:mcr_official_2p:1 --split select --experiment mcr_official_2p` | Select the first checkpoint |
+| G5 | `propertyrl pipeline --experiment mcr_official_2p` | Evaluate on held-out games |
+| P1 | `propertyrl pipeline --experiment <ablation>` für alle Ablationen | Compare rewards and action spaces |
+| G6 | `propertyrl pipeline --experiment selfplay_official_2p` | Evaluate self-play |
+| G7 | `propertyrl pipeline --experiment fourp_official` (Fallback `fourp_single_seat_fallback`) | Evaluate four-player policies |
+| G8 | `propertyrl repro --run runs/<mcr_s1_run>`, then `propertyrl report --experiment mcr_official_2p` | Replay evaluations and generate the report |
 
-Eine ausführliche Anleitung mit Laufzeiten steht in `docs/TRAINING_GUIDE.md`; `propertyrl plan
---experiments all` schätzt die Rechenzeit auf der eigenen Maschine.
+## Reproducibility and repository layout
 
-## Ordnerstruktur
+- [Configurations](configs/) define boards, decks, policies, experiments and seed pools. Training, selection, testing and smoke checks use separate seeds. A ledger tracks test evaluations.
+- [Source](src/propertyrl/) contains the simulator, agents, environments, training and evaluation. See the [API](docs/API.md) and [architecture](docs/ARCHITECTURE.md).
+- [Tests](tests/) include archived games, property checks and integration tests. [Tools](tools/) generate parts of the specifications.
+- Each local run records its revision, configuration, schema versions, seed checksums, dependencies and hardware in `runs/<id>/run.json`. With the saved artifacts, `propertyrl repro --run runs/<id>` replays evaluations and regenerates the report.
+- Set `PROPERTYRL_HOME` to relocate `artifacts/`, `runs/` and `reports/`. Keep generated data out of commits.
 
-```text
-configs/        Brett, Kartendecks, Rulesets, Policy-Parameter, PPO, Seeds, Experimente, Lizenz-Allowlist
-docs/           Spezifikationen und Anleitungen (RULESPEC, ACTION_SCHEMA, OBSERVATION_SCHEMA, HEURISTICS_SPEC,
-                TEST_MATRIX, BENCHMARK_PROTOCOL, ARCHITECTURE, API, TRAINING_GUIDE, ROADMAP, RISKS,
-                ASSUMPTIONS, LEGAL, DATENSCHUTZ, EXTERNAL_ANCHOR, GLOSSARY, IMPLEMENTATION_PLAN, BUILD_REPORT)
-src/propertyrl/ engine/ (Spielregeln), agents/ (Policies), env/ (Environments), training/ (PPO),
-                evaluation/ (Statistik, Ledger, Reports), infra/ (Konfiguration, Speicher, Gates), cli.py
-tests/          unit, golden, property, fuzz, markov, mutation, env, agents, training, evaluation,
-                determinism, architecture, infra, smoke, data/replays
-tools/          Generatoren für RULESPEC, TEST_MATRIX, ACTION- und OBSERVATION-Schema
-artifacts/      Seeds, eingefrorene Werte, Auswertungen, Benchmarks, Logs, SQLite-Datenbank (nicht versioniert)
-runs/           Trainingsläufe mit run.json, Checkpoints, TensorBoard (nicht versioniert)
-reports/        Markdown-Berichte mit Grafiken (nicht versioniert)
-```
+## License and project status
 
-`PROPERTYRL_HOME=<verzeichnis>` verlegt `artifacts/`, `runs/` und `reports/`.
+[MIT license](LICENSE). See the [changelog](CHANGELOG.md) and [release preparation notes](docs/RELEASE.md).
 
-## Reproduzierbarkeit
-
-- **Engine:** zählerbasierter RNG (splitmix64) – gleicher Seed und gleiche Entscheidungen ergeben auf jeder
-  Plattform denselben Zustands-Hash; jedes Spiel ist aus seinem Log reproduzierbar
-  (`propertyrl replay --log …`), archivierte Replays unter `tests/data/replays/` sichern das ab.
-- **Seeds:** disjunkte Pools SELECT/TEST/SMOKE aus Master-Seed 20261007 mit SHA-256-Prüfsummen;
-  TRAIN-Seeds kollidieren nie mit ihnen. TEST wird je Agent nur einmal ausgewertet (Ledger).
-- **Läufe:** `runs/<run_id>/run.json` enthält Git-Commit, alle Versionen (Engine, Env, Observation,
-  Aktionen, Events, Heuristiken), Konfigurations-Hash, Seeds, Pool-Prüfsummen, Paketversionen, Hash von
-  `requirements-lock.txt` und Hardware.
-- **Ergebnisse:** `propertyrl repro --run runs/<id>` spielt alle gespeicherten Auswertungen eines Laufs
-  Spiel für Spiel nach, vergleicht sie und erzeugt den Bericht neu.
-
-## Lizenz
-
-MIT, siehe `LICENSE`. Laufzeitabhängigkeiten werden mit `propertyrl license-check` geprüft.
+<!-- legal-start -->
+PropertyRL is an independent research project. It has no affiliation with or endorsement from Hasbro. It models game mechanics with neutral names. The project calls for specialist review before a public release. See [sources and licensing notes](docs/LEGAL.md).
+<!-- legal-end -->

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" role="img" aria-labelledby="title desc">
+<title id="title">How often did the policy update?</title><desc id="desc">Score against roi_markov_v1 after 500,000 steps   /   SELECT   /   discount factor 0.99. 4,096 transitions 31.2%, 512 transitions 50.7%. 400 games per configuration. Parallelism also changed from 16 to 2 environments.</desc>
+<rect width="900" height="300" fill="#101e30" rx="14"/>
+<g font-family="Arial, sans-serif" fill="#f3f8ff">
+<text x="30" y="42" font-size="25" font-weight="bold">How often did the policy update?</text>
+<text x="30" y="73" font-size="18" fill="#bfd0e1">Score against roi_markov_v1 after 500,000 steps   /   SELECT   /   discount factor 0.99</text>
+<path d="M258 100v114" stroke="#435266"/><text x="258" y="236" text-anchor="middle" font-size="16">0%</text>
+<path d="M358 100v114" stroke="#435266"/><text x="358" y="236" text-anchor="middle" font-size="16">25%</text>
+<path d="M458 100v114" stroke="#435266"/><text x="458" y="236" text-anchor="middle" font-size="16">50%</text>
+<path d="M558 100v114" stroke="#435266"/><text x="558" y="236" text-anchor="middle" font-size="16">75%</text>
+<path d="M658 100v114" stroke="#435266"/><text x="658" y="236" text-anchor="middle" font-size="16">100%</text>
+<g transform="translate(0 130)" font-size="18"><text x="30" y="6">4,096 transitions</text><rect x="258" y="-12" width="124.8" height="24" fill="#91bdfb"/><text x="693" y="6">31.2%</text></g>
+<g transform="translate(0 188)" font-size="18"><text x="30" y="6">512 transitions</text><rect x="258" y="-12" width="202.8" height="24" fill="#67e8d0"/><text x="693" y="6">50.7%</text></g>
+<text x="30" y="276" font-size="16" fill="#bfd0e1">400 games per configuration. Parallelism also changed from 16 to 2 environments.</text></g></svg>
